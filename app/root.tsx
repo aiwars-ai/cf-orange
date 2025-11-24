@@ -33,7 +33,7 @@ function addOneDay(date: Date): Date {
 
 export const loader = async ({ request, context }: LoaderFunctionArgs) => {
 	const url = new URL(request.url)
-	const username = await getUsername(request)
+	const username = await getUsername(request, context.env)
 	if (!username && url.pathname !== '/set-username') {
 		const redirectUrl = new URL(url)
 		redirectUrl.pathname = '/set-username'

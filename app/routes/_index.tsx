@@ -13,7 +13,7 @@ import getUsername from '~/utils/getUsername.server'
 
 export const loader = async ({ request, context }: LoaderFunctionArgs) => {
 	const directoryUrl = context.USER_DIRECTORY_URL
-	const username = await getUsername(request)
+	const username = await getUsername(request, context.env)
 	invariant(username)
 	const usedAccess = request.headers.has(ACCESS_AUTHENTICATED_USER_EMAIL_HEADER)
 	return json({ username, usedAccess, directoryUrl })

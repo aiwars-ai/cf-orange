@@ -6,7 +6,7 @@ import { Input } from '~/components/Input'
 import { ACCESS_AUTHENTICATED_USER_EMAIL_HEADER } from '~/utils/constants'
 import { setUsername } from '~/utils/getUsername.server'
 
-export const action = async ({ request }: ActionFunctionArgs) => {
+export const action = async ({ request, context }: ActionFunctionArgs) => {
 	const url = new URL(request.url)
 	const returnUrl = url.searchParams.get('return-url') ?? '/'
 	const accessUsername = request.headers.get(
@@ -15,7 +15,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 	if (accessUsername) throw redirect(returnUrl)
 	const { username } = Object.fromEntries(await request.formData())
 	invariant(typeof username === 'string')
-	return setUsername(username, request, returnUrl)
+	return setUsername(username, request, context.env, returnUrl)
 }
 
 export default function SetUsername() {

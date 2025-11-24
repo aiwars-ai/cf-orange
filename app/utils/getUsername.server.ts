@@ -1,17 +1,19 @@
 import { redirect } from '@remix-run/cloudflare'
 import { commitSession, getSession } from '~/session'
 import { ACCESS_AUTHENTICATED_USER_EMAIL_HEADER } from './constants'
+import type { Env } from '~/types/Env'
 
 export async function setUsername(
 	username: string,
 	request: Request,
+	env: Env,
 	returnUrl: string = '/'
 ) {
-	const session = await getSession(request.headers.get('Cookie'))
+	const session = await getSession(request, env)
 	session.set('username', username)
 	throw redirect(returnUrl, {
 		headers: {
-			'Set-Cookie': await commitSession(session),
+			'Set-Cookie': await commitSession(session, env),
 		},
 	})
 }
@@ -22,13 +24,13 @@ export async function setUsername(
  * header, but in dev we allow manually setting this via the
  * username query param.
  */
-export default async function getUsername(request: Request) {
+export default async function getUsername(request: Request, env: Env) {
 	const accessUsername = request.headers.get(
 		ACCESS_AUTHENTICATED_USER_EMAIL_HEADER
 	)
 	if (accessUsername) return accessUsername
 
-	const session = await getSession(request.headers.get('Cookie'))
+	const session = await getSession(request, env)
 	const sessionUsername = session.get('username')
 	if (typeof sessionUsername === 'string') return sessionUsername
 

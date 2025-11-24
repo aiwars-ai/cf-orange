@@ -145,11 +145,13 @@ describe('root loader', () => {
 	})
 
 	it('should NOT redirect to /set-username if CF_Authorization Cookie is missing but username is set', async () => {
-		const session = await getSession()
+		const mockEnv = { SESSION_SECRET: 'test-secret' } as any
+		const mockRequest = new Request('https://test.com')
+		const session = await getSession(mockRequest, mockEnv)
 
 		session.set('username', 'Kevin')
 
-		const [Cookie] = await commitSession(session).then((c) => c.split(';'))
+		const [Cookie] = await commitSession(session, mockEnv).then((c) => c.split(';'))
 
 		const request = new Request('https://orange.cloudflare.dev', {
 			headers: { Cookie: Cookie },
